@@ -1,5 +1,6 @@
 "use client";
 
+import { Gift } from "lucide-react";
 import { useActionState, useState } from "react";
 import type { FormState } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
@@ -35,8 +36,11 @@ export function AuthForm({ title, submit, fields, action, children }: Props) {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-12">
       <Card>
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
+        <CardHeader className="justify-items-center gap-3">
+          <span className="rounded-full bg-primary/10 p-3 text-primary">
+            <Gift className="size-6" />
+          </span>
+          <CardTitle className="text-xl">{title}</CardTitle>
         </CardHeader>
         <CardContent>
           <form action={formAction} className="flex flex-col gap-4">
@@ -69,7 +73,7 @@ export function AuthForm({ title, submit, fields, action, children }: Props) {
                 {state.message}
               </p>
             )}
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" size="lg" disabled={pending}>
               {pending ? "Aguarde..." : submit}
             </Button>
           </form>

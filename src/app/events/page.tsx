@@ -1,3 +1,4 @@
+import { CalendarDays } from "lucide-react";
 import { redirect } from "next/navigation";
 import { logout } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
@@ -16,9 +17,15 @@ export default async function EventsPage() {
       <h1 className="text-2xl font-semibold">Meus eventos</h1>
       <p className="text-muted-foreground">
         Olá, {String(data.claims.user_metadata?.name ?? data.claims.email)}!
-        Os eventos chegam em breve.
       </p>
-      <form action={logout}>
+      <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
+        <CalendarDays className="size-8 text-primary" />
+        <p className="font-medium">Nenhum evento ainda</p>
+        <p className="text-sm text-muted-foreground">
+          A criação de eventos chega em breve.
+        </p>
+      </div>
+      <form action={logout} className="self-end">
         <Button type="submit" variant="outline">Sair</Button>
       </form>
     </main>
