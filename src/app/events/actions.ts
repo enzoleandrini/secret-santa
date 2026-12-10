@@ -110,3 +110,10 @@ export async function joinEvent(token: string, form: FormData) {
   if (error) redirect(`/invite/${invite}?error=1`);
   redirect(`/events/${data}`);
 }
+
+export async function runDraw(eventId: string) {
+  const event = id.parse(eventId);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("run_draw", { p_event: event });
+  finish(event, !!error);
+}

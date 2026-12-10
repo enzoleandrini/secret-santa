@@ -7,6 +7,7 @@ import {
   removeChild,
   removeParticipant,
   removeResponsibility,
+  runDraw,
 } from "@/app/events/actions";
 import { CopyLink } from "@/components/events/copy-link";
 import { Button } from "@/components/ui/button";
@@ -27,12 +28,17 @@ export default async function EventPage({ params, searchParams }: PageProps<"/ev
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) redirect("/login");
 
-  const [{ data: event }, { data: participants }, { data: links }] = await Promise.all([
+  const [{ data: event }, { data: participants }, { data: links }, { data: results }] = await Promise.all([
     supabase.from("events").select("*").eq("id", id).maybeSingle(),
     supabase.from("event_participants").select("id, name, profile_id").eq("event_id", id).order("name"),
     supabase
       .from("participant_responsibilities")
       .select("id, responsible_participant_id, dependent_participant_id")
+      .eq("event_id", id),
+    // Row level security returns only your own and your children's results.
+    supabase
+      .from("draw_results")
+      .select("participant_id, drawn_participant_id")
       .eq("event_id", id),
   ]);
   if (!event) notFound();
@@ -46,6 +52,21 @@ export default async function EventPage({ params, searchParams }: PageProps<"/ev
   const guardiansOf = (childId: string) =>
     responsibilities.filter((r) => r.dependent_participant_id === childId);
   const children = people.filter((p) => guardiansOf(p.id).length > 0);
+
+  // Yours first, then the children in name order (the order of `people`).
+  const position = (participantId: string) =>
+    participantId === me?.id ? -1 : people.findIndex((p) => p.id === participantId);
+  const myResults = (results ?? []).sort(
+    (a, b) => position(a.participant_id) - position(b.participant_id),
+  );
+  const withoutAccess = people.filter(
+    (p) =>
+      !p.profile_id &&
+      !guardiansOf(p.id).some((g) =>
+        people.some((x) => x.id === g.responsible_participant_id && x.profile_id),
+      ),
+  );
+  const canDraw = people.length >= 3 && withoutAccess.length === 0;
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-10">
@@ -62,6 +83,49 @@ export default async function EventPage({ params, searchParams }: PageProps<"/ev
         <p role="alert" className="text-sm text-destructive">
           Não foi possível salvar. Confira as regras e tente de novo.
         </p>
+      )}
+
+      {event.status === "drawn" && (
+        <Card>
+          <CardHeader><CardTitle>Seu sorteio</CardTitle></CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {myResults.length === 0 && <p>Você não participou deste sorteio.</p>}
+            {myResults.map((result) => (
+              <details key={result.participant_id} className="rounded-lg border p-3">
+                <summary className="cursor-pointer font-medium">
+                  {result.participant_id === me?.id
+                    ? "Ver quem você tirou"
+                    : `Ver quem ${nameOf(result.participant_id)} tirou`}
+                </summary>
+                <p className="mt-2 text-2xl font-bold break-all text-primary">
+                  {nameOf(result.drawn_participant_id)}
+                </p>
+              </details>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {canManage && (
+        <Card>
+          <CardHeader><CardTitle>Sorteio</CardTitle></CardHeader>
+          <CardContent className="flex flex-col gap-3 text-sm">
+            {people.length < 3 && <p>São necessários pelo menos 3 participantes.</p>}
+            {withoutAccess.length > 0 && (
+              <p>
+                Falta criar conta ou ter responsável:{" "}
+                <strong>{withoutAccess.map((p) => p.name).join(", ")}</strong>
+              </p>
+            )}
+            <form action={runDraw.bind(null, id)} className="flex flex-col items-start gap-3">
+              <label className="flex items-center gap-2">
+                <input type="checkbox" required disabled={!canDraw} />
+                Todos já entraram. O sorteio não pode ser desfeito.
+              </label>
+              <Button type="submit" size="lg" disabled={!canDraw}>Sortear</Button>
+            </form>
+          </CardContent>
+        </Card>
       )}
 
       <Card>
