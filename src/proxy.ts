@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED = ["/events", "/reset-password"];
+const PROTECTED = ["/events", "/invite", "/reset-password"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -32,7 +32,16 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!data?.claims && PROTECTED.some((path) => pathname.startsWith(path))) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const redirect = NextResponse.redirect(new URL("/login", request.url));
+    // Remember the invite so it opens after signing in.
+    if (pathname.startsWith("/invite/")) {
+      redirect.cookies.set("return_to", pathname, {
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 60 * 60,
+      });
+    }
+    return redirect;
   }
 
   return response;

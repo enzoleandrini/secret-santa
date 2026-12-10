@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { takeReturnPath } from "@/lib/return-to";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; message?: string };
@@ -27,7 +28,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   if (error) {
     return { error: "E-mail ou senha incorretos, ou e-mail não confirmado." };
   }
-  redirect("/events");
+  redirect(await takeReturnPath());
 }
 
 export async function signup(_: FormState, form: FormData): Promise<FormState> {

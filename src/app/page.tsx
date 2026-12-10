@@ -22,7 +22,7 @@ const tools = [
     description: "Crie um evento, convide a família e sorteie os nomes.",
     href: "/events",
     action: "Entrar",
-    note: "Eventos em breve",
+    note: "Para a família toda",
   },
   {
     icon: Disc3,
