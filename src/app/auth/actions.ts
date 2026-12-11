@@ -38,7 +38,7 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -46,7 +46,12 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
       emailRedirectTo: await callbackUrl(),
     },
   });
+  if (error?.code === "user_already_exists") {
+    return { error: "Esse e-mail já tem conta. Use a opção Entrar." };
+  }
   if (error) return { error: "Não foi possível criar a conta. Tente mais tarde." };
+  // With email confirmation turned off, the account is already signed in.
+  if (data.session) redirect(await takeReturnPath());
   return { message: "Enviamos um link de confirmação para o seu e-mail." };
 }
 
