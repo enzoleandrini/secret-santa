@@ -40,6 +40,19 @@ export function NameWheel() {
   const slice = 360 / Math.max(names.length, 1);
   const transition = `transform ${SPIN_MS}ms cubic-bezier(0.15, 0.8, 0.2, 1)`;
 
+  /** One name per line, so the line count is capped. */
+  function edit(value: string) {
+    const next = value.split("\n");
+    if (next.length > MAX_NAMES) {
+      // Already full: refuse the new line. Otherwise (a long paste) keep the first ones.
+      if (lines.length >= MAX_NAMES && next.length > lines.length) return;
+      setText(next.slice(0, MAX_NAMES).join("\n"));
+    } else {
+      setText(value);
+    }
+    setWinner(null);
+  }
+
   function spin() {
     const index = randomInt(names.length);
     // Land inside the chosen slice, away from its edges.
@@ -148,10 +161,7 @@ export function NameWheel() {
           Nomes (um por linha)
           <textarea
             value={text}
-            onChange={(event) => {
-              setText(event.target.value);
-              setWinner(null);
-            }}
+            onChange={(event) => edit(event.target.value)}
             disabled={spinning}
             rows={8}
             placeholder={"Ana\nCarlos\nPedro"}
@@ -160,6 +170,11 @@ export function NameWheel() {
           <span className="text-muted-foreground">
             {names.length} {names.length === 1 ? "nome" : "nomes"} (mínimo 2, máximo {MAX_NAMES}). Ficam salvos neste navegador.
           </span>
+          {lines.length >= MAX_NAMES && (
+            <span role="status" className="font-medium text-destructive">
+              Limite de {MAX_NAMES} linhas atingido.
+            </span>
+          )}
         </label>
       </div>
     </main>
