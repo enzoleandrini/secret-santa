@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { takeReturnPath } from "@/lib/return-to";
+import { signupError } from "@/lib/auth-errors";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; message?: string };
@@ -47,14 +48,9 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
       emailRedirectTo: await callbackUrl(),
     },
   });
-  if (error?.code === "user_already_exists") {
-    return { error: "Esse e-mail já tem conta. Use a opção Entrar." };
-  }
   if (error) {
     console.error("signup failed", error.code, error.status, error.message);
-    return {
-      error: `Não foi possível criar a conta (código: ${error.code ?? error.status}).`,
-    };
+    return { error: signupError(error.code ?? String(error.status)) };
   }
   // With email confirmation turned off, the account is already signed in.
   if (data.session) redirect(await takeReturnPath());
