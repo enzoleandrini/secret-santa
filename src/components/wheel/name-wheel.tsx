@@ -8,6 +8,12 @@ const MAX_NAMES = 60;
 const SPIN_MS = 4500;
 const COLORS = ["#0284c7", "#15803d", "#b45309", "#1d4ed8", "#7e22ce", "#0f766e"];
 
+const UPRIGHT_LIMIT = 10;
+
+function shorten(name: string, max: number) {
+  return name.length > max ? `${name.slice(0, max - 1)}…` : name;
+}
+
 /** Unbiased random integer in [0, max). */
 function randomInt(max: number) {
   const limit = Math.floor(0x1_0000_0000 / max) * max;
@@ -32,6 +38,7 @@ export function NameWheel() {
   const lines = text.split("\n");
   const names = lines.map((line) => line.trim()).filter(Boolean).slice(0, MAX_NAMES);
   const slice = 360 / Math.max(names.length, 1);
+  const transition = `transform ${SPIN_MS}ms cubic-bezier(0.15, 0.8, 0.2, 1)`;
 
   function spin() {
     const index = randomInt(names.length);
@@ -71,7 +78,7 @@ export function NameWheel() {
               className="w-full drop-shadow-lg"
               style={{
                 transform: `rotate(${rotation}deg)`,
-                transition: `transform ${SPIN_MS}ms cubic-bezier(0.15, 0.8, 0.2, 1)`,
+                transition,
               }}
             >
               <circle r="100" fill={names.length === 1 ? COLORS[0] : "#e5e5e5"} />
@@ -86,16 +93,37 @@ export function NameWheel() {
                         fill={COLORS[color % COLORS.length]}
                       />
                     )}
-                    <text
-                      transform={`rotate(${(i + 0.5) * slice - 90})`}
-                      x="94"
-                      textAnchor="end"
-                      dominantBaseline="middle"
-                      fill="white"
-                      fontSize={names.length > 24 ? 5 : 8}
-                    >
-                      {name.length > 14 ? `${name.slice(0, 13)}…` : name}
-                    </text>
+                    {names.length <= UPRIGHT_LIMIT ? (
+                      // Counter-rotated with the same timing, so it stays level while spinning.
+                      <g transform={`translate(${point((i + 0.5) * slice, 62)})`}>
+                        <text
+                          textAnchor="middle"
+                          dominantBaseline="middle"
+                          fill="white"
+                          fontSize="8"
+                          fontWeight="600"
+                          style={{ transform: `rotate(${-rotation}deg)`, transition }}
+                        >
+                          {shorten(name, names.length <= 6 ? 13 : 9)}
+                        </text>
+                      </g>
+                    ) : (
+                      // Too many to stay level: write along the slice, flipped on the left half.
+                      <text
+                        transform={
+                          (((i + 0.5) * slice + rotation) % 360) > 180
+                            ? `rotate(${(i + 0.5) * slice + 90})`
+                            : `rotate(${(i + 0.5) * slice - 90})`
+                        }
+                        x={((i + 0.5) * slice + rotation) % 360 > 180 ? -94 : 94}
+                        textAnchor={((i + 0.5) * slice + rotation) % 360 > 180 ? "start" : "end"}
+                        dominantBaseline="middle"
+                        fill="white"
+                        fontSize={names.length > 24 ? 5 : 8}
+                      >
+                        {shorten(name, 14)}
+                      </text>
+                    )}
                   </g>
                 );
               })}
