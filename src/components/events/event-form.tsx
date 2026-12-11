@@ -16,16 +16,16 @@ export function EventForm() {
   });
 
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-2">
-      <label className="flex flex-col gap-1.5 text-sm">
+    <form action={action} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <label className="flex min-w-0 flex-col gap-1.5 text-sm">
         Nome
         <Input {...bind("name")} placeholder="Ano Novo 2027" maxLength={80} required />
       </label>
-      <label className="flex flex-col gap-1.5 text-sm">
+      <label className="flex min-w-0 flex-col gap-1.5 text-sm">
         Data
-        <Input {...bind("date")} type="date" required />
+        <Input {...bind("date")} type="date" className="block appearance-none" required />
       </label>
-      <label className="flex flex-col gap-1.5 text-sm sm:col-span-2">
+      <label className="flex min-w-0 flex-col gap-1.5 text-sm sm:col-span-2">
         Descrição (opcional)
         <Input {...bind("description")} maxLength={500} />
       </label>

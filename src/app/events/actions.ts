@@ -117,3 +117,12 @@ export async function runDraw(eventId: string) {
   const { error } = await supabase.rpc("run_draw", { p_event: event });
   finish(event, !!error);
 }
+
+export async function deleteEvent(eventId: string) {
+  const event = id.parse(eventId);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("events").delete().eq("id", event).select("id");
+  if (error || data.length === 0) finish(event, true);
+  revalidatePath("/events");
+  redirect("/events");
+}

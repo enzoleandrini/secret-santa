@@ -58,4 +58,7 @@ check("outsider sees none", await seen(out) === 0);
 check("results cannot be changed", !!(await as(org, "delete from draw_results")).error && !!(await as(org, "update events set status='open'")).error);
 check("no join after draw", !!(await as(out, "select join_event($1)", [token])).error);
 check("no changes after draw", (await as(org, "delete from event_participants returning id")).rows.length === 0 && !!(await as(ana, "select add_child($1,'z')", [ev])).error && !!(await as(ana, "select remove_child($1)", [child])).error);
+await as(ana, "update profiles set name='Ana Nova' where id=$1", [ana]);
+check("renaming the profile renames the participant", !!(await pid("Ana Nova")));
+check("cannot rename someone else", (await as(ana, "update profiles set name='x' where id=$1 returning id", [org])).rows.length === 0);
 check("organizer can delete event", (await as(org, "delete from events returning id")).rows?.length === 1);

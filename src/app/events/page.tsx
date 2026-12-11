@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { logout } from "@/app/auth/actions";
 import { EventForm } from "@/components/events/event-form";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 
 // Per-user page: render on each request.
@@ -29,6 +28,13 @@ export default async function EventsPage() {
         </form>
       </div>
 
+      <details className="group rounded-xl border bg-card">
+        <summary className="cursor-pointer list-none p-4 font-medium text-primary">
+          + Novo evento
+        </summary>
+        <div className="border-t p-4"><EventForm /></div>
+      </details>
+
       {error && <p role="alert" className="text-destructive">Não foi possível carregar os eventos.</p>}
       {events?.length === 0 && <p className="text-muted-foreground">Você ainda não tem eventos.</p>}
       <ul className="flex flex-col gap-3">
@@ -45,10 +51,6 @@ export default async function EventsPage() {
         ))}
       </ul>
 
-      <Card>
-        <CardHeader><CardTitle>Novo evento</CardTitle></CardHeader>
-        <CardContent><EventForm /></CardContent>
-      </Card>
     </main>
   );
 }
