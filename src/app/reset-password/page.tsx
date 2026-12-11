@@ -1,8 +1,5 @@
-import { resetPassword } from "@/app/auth/actions";
-import { AuthForm } from "@/components/auth/auth-form";
+import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 
 export default function ResetPasswordPage() {
-  return (
-    <AuthForm title="Nova senha" submit="Salvar" fields={["newPassword"]} action={resetPassword} />
-  );
+  return <ResetPasswordForm />;
 }

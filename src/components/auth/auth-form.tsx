@@ -1,6 +1,6 @@
 "use client";
 
-import { Gift } from "lucide-react";
+import { Eye, EyeOff, Gift } from "lucide-react";
 import { useActionState, useState } from "react";
 import type { FormState } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
@@ -25,13 +25,16 @@ type Props = {
   submit: string;
   fields: (keyof typeof FIELDS)[];
   action: (state: FormState, form: FormData) => Promise<FormState>;
+  hidden?: Record<string, string>;
   children?: React.ReactNode;
 };
 
-export function AuthForm({ title, submit, fields, action, children }: Props) {
+export function AuthForm({ title, submit, fields, action, hidden, children }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   // Controlled so React does not clear the fields after a failed submit.
   const [values, setValues] = useState<Record<string, string>>({});
+
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-12">
@@ -44,23 +47,41 @@ export function AuthForm({ title, submit, fields, action, children }: Props) {
         </CardHeader>
         <CardContent>
           <form action={formAction} className="flex flex-col gap-4">
+            {Object.entries(hidden ?? {}).map(([key, value]) => (
+              <input key={key} type="hidden" name={key} value={value} />
+            ))}
             {fields.map((key) => {
               const field = FIELDS[key];
               const inputName = key === "newPassword" ? "password" : key;
+              const isPassword = field.type === "password";
               return (
-                <label key={key} className="flex flex-col gap-1.5 text-sm">
-                  {field.label}
-                  <Input
-                    name={inputName}
-                    type={field.type}
-                    autoComplete={field.autoComplete}
-                    value={values[inputName] ?? ""}
-                    onChange={(event) =>
-                      setValues({ ...values, [inputName]: event.target.value })
-                    }
-                    required
-                  />
-                </label>
+                <div key={key} className="flex flex-col gap-1.5 text-sm">
+                  <label htmlFor={inputName}>{field.label}</label>
+                  <div className="relative">
+                    <Input
+                      id={inputName}
+                      name={inputName}
+                      type={isPassword && showPassword ? "text" : field.type}
+                      autoComplete={field.autoComplete}
+                      value={values[inputName] ?? ""}
+                      onChange={(event) =>
+                        setValues({ ...values, [inputName]: event.target.value })
+                      }
+                      className={isPassword ? "pr-10" : undefined}
+                      required
+                    />
+                    {isPassword && (
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
+                      >
+                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                      </button>
+                    )}
+                  </div>
+                </div>
               );
             })}
             {state.error && (
