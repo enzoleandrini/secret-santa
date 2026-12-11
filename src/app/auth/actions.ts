@@ -50,7 +50,12 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   if (error?.code === "user_already_exists") {
     return { error: "Esse e-mail já tem conta. Use a opção Entrar." };
   }
-  if (error) return { error: "Não foi possível criar a conta. Tente mais tarde." };
+  if (error) {
+    console.error("signup failed", error.code, error.status, error.message);
+    return {
+      error: `Não foi possível criar a conta (código: ${error.code ?? error.status}).`,
+    };
+  }
   // With email confirmation turned off, the account is already signed in.
   if (data.session) redirect(await takeReturnPath());
   return { message: "Enviamos um link de confirmação para o seu e-mail." };
