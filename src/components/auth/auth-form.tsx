@@ -100,7 +100,7 @@ export function AuthForm({ title, submit, fields, action, hidden, children }: Pr
           </form>
         </CardContent>
         {children && (
-          <CardFooter className="flex flex-col items-start gap-1 text-sm">
+          <CardFooter className="flex flex-col items-center gap-2 text-center text-sm">
             {children}
           </CardFooter>
         )}

@@ -24,7 +24,7 @@ export function ResetPasswordForm() {
       }}
     >
       {params.has("error") && <p role="alert">Este link expirou. Peça um novo.</p>}
-      <Link href="/forgot-password" className="underline">Pedir um novo link</Link>
+      <Link href="/login" className="underline">Voltar para o login</Link>
     </AuthForm>
   );
 }
