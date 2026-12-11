@@ -4,12 +4,12 @@ import {
   addChild,
   addGuardian,
   addParticipant,
-  deleteEvent,
   removeChild,
   removeParticipant,
   removeResponsibility,
   runDraw,
 } from "@/app/events/actions";
+import { ConfirmButton } from "@/components/confirm-button";
 import { CopyLink } from "@/components/events/copy-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
 
-const selectClass = "h-9 rounded-md border border-input bg-card px-2 text-sm";
+const selectClass = "h-11 rounded-md border border-input bg-card px-2 text-base";
 
 export default async function EventPage({ params, searchParams }: PageProps<"/events/[id]">) {
   const { id } = await params;
@@ -109,7 +109,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/ev
         <Card>
           <CardHeader><CardTitle>1. Convidar</CardTitle></CardHeader>
           <CardContent className="flex flex-col items-start gap-3 text-sm">
-            <p className="text-muted-foreground">Mande o link no grupo da família.</p>
+            <p className="text-muted-foreground">Toque no botão e mande o link no grupo da família.</p>
             <CopyLink path={`/invite/${event.invite_token}`} />
           </CardContent>
         </Card>
@@ -138,16 +138,15 @@ export default async function EventPage({ params, searchParams }: PageProps<"/ev
                     {person.profile_id === event.created_by && (
                       <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Organizador</span>
                     )}
-                    {mine ? (
-                      <form action={removeChild.bind(null, id, person.id)} className="ml-auto">
-                        <Button type="submit" variant="ghost" size="sm">Remover</Button>
-                      </form>
-                    ) : (
-                      canManage && (
-                        <form action={removeParticipant.bind(null, id, person.id)} className="ml-auto">
-                          <Button type="submit" variant="ghost" size="sm">Remover</Button>
-                        </form>
-                      )
+                    {(mine || canManage) && (
+                      <ConfirmButton
+                        action={(mine ? removeChild : removeParticipant).bind(null, id, person.id)}
+                        label="Remover"
+                        title={`Remover ${person.name}?`}
+                        description="Essa pessoa sai deste evento."
+                        confirmLabel="Sim, remover"
+                        className="ml-auto"
+                      />
                     )}
                   </div>
                   {guardians.map((guardian) => (
@@ -210,7 +209,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/ev
             )}
             <form action={runDraw.bind(null, id)} className="flex flex-col items-start gap-3">
               <label className="flex items-center gap-2">
-                <input type="checkbox" required disabled={!canDraw} />
+                <input type="checkbox" required disabled={!canDraw} className="size-5 shrink-0" />
                 Todos já entraram. O sorteio não pode ser desfeito.
               </label>
               <Button type="submit" size="lg" disabled={!canDraw}>Sortear</Button>
@@ -219,18 +218,6 @@ export default async function EventPage({ params, searchParams }: PageProps<"/ev
         </Card>
       )}
 
-      {event.created_by === auth.claims.sub && (
-        <details className="text-sm">
-          <summary className="cursor-pointer text-muted-foreground">Excluir evento</summary>
-          <form action={deleteEvent.bind(null, id)} className="mt-3 flex flex-col items-start gap-3">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" required />
-              Apagar o evento, os participantes e o resultado para todos.
-            </label>
-            <Button type="submit" variant="destructive">Excluir de vez</Button>
-          </form>
-        </details>
-      )}
     </main>
   );
 }

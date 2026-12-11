@@ -34,7 +34,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">{invite.name}</CardTitle>
-          <CardDescription>Você foi convidado para o amigo secreto.</CardDescription>
+          <CardDescription>Convite para o amigo secreto. Toque em Participar.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {error && <p role="alert" className="text-sm text-destructive">Não foi possível entrar.</p>}
@@ -47,7 +47,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
               {invite.unclaimed.length > 0 && (
                 <label className="flex flex-col gap-1.5 text-sm">
                   Seu nome já está na lista?
-                  <select name="participant" className="h-9 rounded-md border border-input bg-card px-2">
+                  <select name="participant" className="h-11 rounded-md border border-input bg-card px-2 text-base">
                     <option value="">Não, quero entrar como novo</option>
                     {invite.unclaimed.map((p) => (
                       <option key={p.id} value={p.id}>Sim, sou {p.name}</option>

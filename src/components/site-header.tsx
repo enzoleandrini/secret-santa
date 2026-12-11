@@ -11,10 +11,10 @@ export function SiteHeader() {
           </span>
           <span className="hidden min-[420px]:inline">Amigo Secreto</span>
         </Link>
-        <div className="flex gap-4 text-sm text-muted-foreground">
-          <Link href="/wheel" className="hover:text-foreground">Roleta</Link>
-          <Link href="/events" className="hover:text-foreground">Meus eventos</Link>
-          <Link href="/profile" className="hover:text-foreground">Perfil</Link>
+        <div className="flex gap-4 text-base text-muted-foreground">
+          <Link href="/wheel" className="py-2 hover:text-foreground">Roleta</Link>
+          <Link href="/events" className="py-2 hover:text-foreground">Meus eventos</Link>
+          <Link href="/profile" className="py-2 hover:text-foreground">Perfil</Link>
         </div>
       </nav>
     </header>

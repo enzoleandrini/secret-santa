@@ -32,9 +32,12 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!data?.claims && PROTECTED.some((path) => pathname.startsWith(path))) {
-    const redirect = NextResponse.redirect(new URL("/login", request.url));
+    const isInvite = pathname.startsWith("/invite/");
+    const redirect = NextResponse.redirect(
+      new URL(isInvite ? "/signup" : "/login", request.url),
+    );
     // Remember the invite so it opens after signing in.
-    if (pathname.startsWith("/invite/")) {
+    if (isInvite) {
       redirect.cookies.set("return_to", pathname, {
         httpOnly: true,
         sameSite: "lax",

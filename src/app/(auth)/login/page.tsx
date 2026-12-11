@@ -13,7 +13,7 @@ export default function LoginPage() {
         </Link>
       ) : (
         <span aria-disabled="true" className="cursor-not-allowed text-muted-foreground/60">
-          Esqueci minha senha (em breve)
+          Esqueceu a senha? Fale com o organizador.
         </span>
       )}
       <span className="mt-2 text-muted-foreground">Ainda não tem conta?</span>

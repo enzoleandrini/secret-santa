@@ -1,7 +1,9 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { logout } from "@/app/auth/actions";
+import { deleteEvent } from "@/app/events/actions";
+import { ConfirmButton } from "@/components/confirm-button";
 import { EventForm } from "@/components/events/event-form";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
@@ -16,7 +18,7 @@ export default async function EventsPage() {
 
   const { data: events, error } = await supabase
     .from("events")
-    .select("id, name, event_date")
+    .select("id, name, event_date, created_by")
     .order("event_date");
 
   return (
@@ -39,14 +41,28 @@ export default async function EventsPage() {
       {events?.length === 0 && <p className="text-muted-foreground">Você ainda não tem eventos.</p>}
       <ul className="flex flex-col gap-3">
         {events?.map((event) => (
-          <li key={event.id}>
-            <Link href={`/events/${event.id}`} className="flex items-center gap-3 rounded-xl border bg-card p-4 hover:border-primary">
-              <CalendarDays className="size-5 text-primary" />
-              <span className="font-medium">{event.name}</span>
-              <span className="ml-auto text-sm text-muted-foreground">
-                {event.event_date.split("-").reverse().join("/")}
+          <li key={event.id} className="flex items-center gap-1 rounded-xl border bg-card pr-2 hover:border-primary">
+            <Link href={`/events/${event.id}`} className="flex min-w-0 flex-1 items-center gap-3 p-4">
+              <CalendarDays className="size-6 shrink-0 text-primary" />
+              <span className="flex min-w-0 flex-col">
+                <span className="font-medium break-words">{event.name}</span>
+                <span className="text-sm text-muted-foreground">
+                  {event.event_date.split("-").reverse().join("/")}
+                </span>
               </span>
             </Link>
+            {event.created_by === auth.claims.sub && (
+              <ConfirmButton
+                action={deleteEvent.bind(null, event.id)}
+                label={`Excluir ${event.name}`}
+                title={`Excluir "${event.name}"?`}
+                description="O evento, os participantes e o resultado somem para todos. Não dá para desfazer."
+                confirmLabel="Sim, excluir"
+                className="text-muted-foreground hover:text-destructive"
+              >
+                <Trash2 className="size-5" />
+              </ConfirmButton>
+            )}
           </li>
         ))}
       </ul>
