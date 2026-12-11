@@ -1,11 +1,9 @@
 import { CalendarDays, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { logout } from "@/app/auth/actions";
 import { deleteEvent } from "@/app/events/actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { EventForm } from "@/components/events/event-form";
-import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 
 // Per-user page: render on each request.
@@ -23,12 +21,7 @@ export default async function EventsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-10">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Meus eventos</h1>
-        <form action={logout}>
-          <Button type="submit" variant="outline">Sair</Button>
-        </form>
-      </div>
+      <h1 className="text-2xl font-semibold">Meus eventos</h1>
 
       <details className="group rounded-xl border bg-card">
         <summary className="cursor-pointer list-none p-4 font-medium text-primary">
