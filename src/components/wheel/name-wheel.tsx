@@ -6,7 +6,7 @@ import { useStoredText } from "./use-stored-text";
 
 const MAX_NAMES = 60;
 const SPIN_MS = 4500;
-const COLORS = ["#b91c1c", "#15803d", "#b45309", "#1d4ed8", "#7e22ce", "#0f766e"];
+const COLORS = ["#0284c7", "#15803d", "#b45309", "#1d4ed8", "#7e22ce", "#0f766e"];
 
 /** Unbiased random integer in [0, max). */
 function randomInt(max: number) {
@@ -99,7 +99,7 @@ export function NameWheel() {
                   </g>
                 );
               })}
-              <circle r="14" fill="white" stroke="#b91c1c" strokeWidth="4" />
+              <circle r="14" fill="white" stroke="#0284c7" strokeWidth="4" />
             </svg>
           </div>
           <Button size="lg" className="w-40" onClick={spin} disabled={spinning || names.length < 2}>
